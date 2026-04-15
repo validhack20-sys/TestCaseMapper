@@ -1,0 +1,38 @@
+# Virtual environments
+newVirtualEnv/
+server/myenv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# IDE
+.idea/
+.vscode/
+
+# Sensitive data files
+data/input/user_config.json
+data/input/env.json
+data/output/cookies.json
+
+# Generated output (runtime)
+data/output/*.json
+results/*.json
+model_logic/results/*.json
+
+# Windows binaries
+*.exe
+
+# Screenshots
+*.png
+
+# Zip files
+*.zip
+
+# Logs
+*.log

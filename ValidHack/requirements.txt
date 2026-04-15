@@ -1,0 +1,9 @@
+selenium
+requests
+flask
+flask-cors
+pandas
+openpyxl
+sentence-transformers
+beautifulsoup4
+gunicorn

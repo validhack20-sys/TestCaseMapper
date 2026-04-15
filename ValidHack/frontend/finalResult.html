@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Final Result</title>
+
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f0f2f5;
+  margin: 0;
+  padding-top: 80px;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 30px;
+  background-color: rgba(0,0,0,0.7);
+  position: fixed;
+  width: 100%;
+  top: 0;
+}
+
+.navbar-title {
+  color: #01f1f9;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.result-container {
+  background: white;
+  padding: 40px;
+  border-radius: 12px;
+  max-width: 900px;
+  margin: 20px auto;
+}
+
+.accordion-item {
+  margin-bottom: 10px;
+  border-left: 5px solid #0078d4;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.accordion-header {
+  padding: 15px;
+  cursor: pointer;
+  font-weight: bold;
+  background-color: #eef3f8;
+}
+
+.accordion-body {
+  display: none;
+  padding: 15px 25px;
+}
+
+.bottom-buttons {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+}
+
+.plan-btn {
+  background-color: #f48359;
+  color: white;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.plan-btn:hover {
+  background-color: #d96b42;
+}
+
+#loader {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  background: white;
+  padding: 20px;
+  transform: translate(-50%, -50%);
+  border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+  <div class="navbar-title">ValidHack2025</div>
+</div>
+
+<!-- Results -->
+<div class="result-container">
+  <h2>Test Plan Mapping Results</h2>
+  <div id="mappingResults">Loading...</div>
+</div>
+
+<!-- Action Buttons -->
+<div class="bottom-buttons">
+  <button class="plan-btn" onclick="finalizeTestcases()">Finalize Testcases</button>
+  <button class="plan-btn" onclick="downloadExcel()">Download Excel</button>
+</div>
+
+<div id="loader">Processing...</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+let globalData = [];
+
+/* ----------------- Loader ----------------- */
+function showLoader(show){
+  document.getElementById("loader").style.display = show ? "block" : "none";
+}
+
+/* ----------------- Finalize Testcases ----------------- */
+function finalizeTestcases(){
+
+  const selected = [];
+
+  document.querySelectorAll("input.tc-checkbox:checked").forEach(cb => {
+    selected.push({
+      ust: cb.closest(".accordion-item")
+        .querySelector(".accordion-header")
+        .textContent.split(":")[0].trim(),
+      testcase_id: cb.dataset.id,
+      title: cb.dataset.title,
+      score: cb.dataset.score
+    });
+  });
+
+  showLoader(true);
+
+  fetch("/save-selected-testcases", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ selected })
+  })
+  .then(res => res.json())
+  .then(() => {
+    showLoader(false);
+    alert("✅ Selected testcases saved successfully");
+  });
+}
+
+/* ----------------- Create Test Plan ----------------- */
+function createTestPlan(){
+
+  const planName = prompt("Enter Test Plan Name:");
+  if (!planName) return;
+
+  showLoader(true);
+
+  fetch("/create-testplan", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ plan_name: planName })
+  })
+  .then(res => res.json())
+  .then(data => {
+    showLoader(false);
+    if (data.status === "success") {
+      alert("✅ Test Plan created successfully");
+    } else {
+      alert("❌ Failed to create test plan");
+    }
+  });
+}
+
+/* ----------------- Excel Export ----------------- */
+function downloadExcel(){
+
+  if (!globalData || globalData.length === 0) {
+    alert("⚠️ No data to export");
+    return;
+  }
+
+  const rows = [];
+  const selectedMap = {};
+
+  // Collect selected testcases
+  document.querySelectorAll("input.tc-checkbox:checked").forEach(cb => {
+    const ust = cb.closest(".accordion-item")
+      .querySelector(".accordion-header")
+      .textContent.split(":")[0].trim();
+
+    if (!selectedMap[ust]) selectedMap[ust] = [];
+    selectedMap[ust].push({
+      id: cb.dataset.id,
+      title: cb.dataset.title,
+      score: cb.dataset.score
+    });
+  });
+
+  // MAPPED USER STORIES FIRST
+  globalData.forEach(item => {
+    const selectedTCs = selectedMap[item.jira_key] || [];
+    if (selectedTCs.length > 0) {
+      selectedTCs.forEach((tc, index) => {
+        rows.push({
+          "User story ID": index === 0 ? item.jira_key : "",
+          "User story title": index === 0 ? item.jira_summary : "",
+          "Test Case ID": tc.id,
+          "Mapped Test Case": tc.title,
+          "Confidence Score": tc.score
+        });
+      });
+    }
+  });
+
+  // Separator
+  rows.push({
+    "User story ID": "---- UNMAPPED USER STORIES ----",
+    "User story title": "",
+    "Test Case ID": "",
+    "Mapped Test Case": "",
+    "Confidence Score": ""
+  });
+
+  // UNMAPPED USER STORIES
+  globalData.forEach(item => {
+    const selectedTCs = selectedMap[item.jira_key] || [];
+    if (selectedTCs.length === 0) {
+      rows.push({
+        "User story ID": item.jira_key,
+        "User story title": item.jira_summary,
+        "Test Case ID": "None",
+        "Mapped Test Case": "No test cases mapped",
+        "Confidence Score": "-"
+      });
+    }
+  });
+
+  const worksheet = XLSX.utils.json_to_sheet(rows);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Mappings");
+  XLSX.writeFile(workbook, "TestPlan_Mappings.xlsx");
+}
+
+/* ----------------- Load Mapping Results ----------------- */
+document.addEventListener("DOMContentLoaded", () => {
+
+  fetch("/api/final-mapping")
+    .then(res => res.json())
+    .then(data => {
+
+      globalData = data;
+      const container = document.getElementById("mappingResults");
+      container.innerHTML = "";
+
+      data.forEach(item => {
+
+        const accItem = document.createElement("div");
+        accItem.className = "accordion-item";
+
+        const header = document.createElement("div");
+        header.className = "accordion-header";
+        header.textContent = `${item.jira_key}: ${item.jira_summary}`;
+
+        const body = document.createElement("div");
+        body.className = "accordion-body";
+
+        if (item.matched_testcases.length === 0) {
+          body.innerHTML = "<p>⚠️ No test cases matched.</p>";
+        } else {
+          const ul = document.createElement("ul");
+
+          item.matched_testcases.forEach(tc => {
+            const li = document.createElement("li");
+            li.innerHTML = `
+              <label>
+                <input type="checkbox"
+                       class="tc-checkbox"
+                       checked
+                       data-id="${tc.id}"
+                       data-title="${tc.title}"
+                       data-score="${tc.score}">
+                <strong>[${tc.id}] ${tc.title}</strong> — Score: ${tc.score}
+              </label>
+            `;
+            ul.appendChild(li);
+          });
+
+          body.appendChild(ul);
+        }
+
+        header.onclick = () => {
+          body.style.display = body.style.display === "block" ? "none" : "block";
+        };
+
+        accItem.appendChild(header);
+        accItem.appendChild(body);
+        container.appendChild(accItem);
+      });
+    });
+});
+</script>
+
+</body>
+</html>

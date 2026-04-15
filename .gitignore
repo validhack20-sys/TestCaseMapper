@@ -1,0 +1,8 @@
+# IDE
+.idea/
+.vscode/
+
+# Virtual environments
+newVirtualEnv/
+venv/
+env/

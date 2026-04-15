@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Results</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #9face6);
+      margin: 0;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      background-color: rgba(0, 0, 0, 0.7);
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar-title {
+      font-size: 20px;
+      color: #01f1f9;
+      font-weight: bold;
+    }
+
+    .results-container {
+      background-color: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      width: 600px;
+      display: flex;
+      flex-direction: column;
+      margin: 100px auto;
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .section h3 {
+      margin-bottom: 10px;
+      color: #666;
+    }
+
+    .section p {
+      margin: 0;
+    }
+
+    ul {
+      padding-left: 20px;
+    }
+
+    .back-btn,
+    .done-btn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #0078d4;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .done-btn {
+      background-color: #17a2b8;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="navbar">
+    <div class="navbar-title">ValidHack2025</div>
+  </div>
+
+  <div class="results-container">
+    <h2>Mapping Result</h2>
+
+    <div class="section">
+      <h3>User Story</h3>
+      <p id="storyOutput"></p>
+    </div>
+
+    <div class="section">
+      <h3>Mapped Test Cases</h3>
+      <ul id="testCases"></ul>
+    </div>
+
+    <div>
+      <button class="back-btn" onclick="goBack()">Back</button>
+      <button class="done-btn" onclick="goHome()">Done</button>
+    </div>
+  </div>
+
+  <script>
+    const key = localStorage.getItem("ust_key");
+    const summary = localStorage.getItem("ust_summary");
+    document.getElementById("storyOutput").textContent = key && summary ? `${key}: ${summary}` : "No user story available.";
+
+    const mappedTestCases = JSON.parse(localStorage.getItem("mapped_testcases") || "[]");
+    const ul = document.getElementById("testCases");
+
+    if (mappedTestCases.length === 0) {
+      ul.innerHTML = "<li>No test cases matched.</li>";
+    } else {
+      mappedTestCases.forEach(tc => {
+        const li = document.createElement("li");
+        li.textContent = `(${tc.id}) ${tc.title} - Score: ${tc.score}`;
+        ul.appendChild(li);
+      });
+    }
+
+    function goBack() {
+      window.history.back();
+    }
+
+    function goHome() {
+      window.location.href = "home.html";
+    }
+  </script>
+
+</body>
+</html>

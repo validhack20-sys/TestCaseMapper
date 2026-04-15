@@ -1,0 +1,530 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Submit Project Key</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #9face6);
+      margin: 0;
+      padding-top: 80px;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      background-color: rgba(0, 0, 0, 0.7);
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar-title {
+      font-size: 20px;
+      color: #01f1f9;
+      font-weight: bold;
+    }
+
+    .navbar-button-container {
+      position: relative;
+      display: flex;
+      gap: 15px;
+      margin-right: 60px;
+    }
+
+    .navbar-button-container button {
+      padding: 10px 20px;
+      background-color: #0078d4;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .dropdown {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      width: 260px;
+      padding: 20px;
+      background-color: rgba(0, 0, 0, 0.9);
+      color: white;
+      border-radius: 6px;
+      display: none;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .dropdown p {
+      margin: 8px 0;
+    }
+
+    .container {
+      background-color: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      width: 400px;
+      margin: 20px auto;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    #errorMsg {
+      color: red;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    button.submit-btn {
+      background-color: #0078D7;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button.submit-btn:hover {
+      background-color: #005a9e;
+    }
+
+    .spinner {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .back-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 10px 20px;
+      background-color: #2384eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .back-btn:hover {
+      background-color: #1c1b1b;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="navbar">
+    <div class="navbar-title">ValidHack2025</div>
+    <div class="navbar-button-container">
+      <button id="supportBtn">Support</button>
+      <div id="supportInfo" class="dropdown">
+        <p><strong>Developer Details</strong></p>
+        <p>M Tharun Kumar<br />Mallakunta.TharunKumar@dell.com</p>
+        <p>CM Nithyashree<br />Nithyashree.Cm@dell.com</p>
+        <p>B Sachin<br />Sachin.Bhulla@dell.com</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>Submit Project Name</h2>
+
+    <select id="projectSelect">
+     <option value="EXCALIBUR" data-name="Excalibur">Excalibur</option>
+    <option value="ANTA" data-name="Antares">Antares</option>
+    <option value="ARCH" data-name="Archon">Archon</option>
+    <option value="DTP" data-name="DTM Client">DTM Client</option>
+    <option value="UUE" data-name="Unified User Experience">Unified User Experience</option>
+    <option value="ISV" data-name="ISV">ISV</option>
+    <option value="DDMS" data-name="Dell Deployment Management Software">Dell Deployment Management Software</option>
+
+    </select>
+
+    <div id="errorMsg"></div>
+
+    <select id="releaseSelect">
+      <option value="">Select Release</option>
+    </select>
+
+    <button class="submit-btn" onclick="submitProject()">Submit</button>
+    <div class="spinner" id="spinner">
+      <p>Please wait while generating file...</p>
+      <img src="https://i.gifer.com/ZZ5H.gif" width="60" alt="Loading..." />
+    </div>
+  </div>
+
+  <button class="back-btn" onclick="goBack()">Back</button>
+
+  <script>
+    const supportBtn = document.getElementById("supportBtn");
+    const supportInfo = document.getElementById("supportInfo");
+    const projectSelect = document.getElementById("projectSelect");
+    const releaseSelect = document.getElementById("releaseSelect");
+    const errorMsg = document.getElementById("errorMsg");
+    const spinner = document.getElementById("spinner");
+
+    const projectVersions = {
+      EXCALIBUR: ["5.5.15" ,"5.5.14" ],
+      ANTA: ["DPAIS 1.0", "DPAIS 1.1"],
+      ARCH: ["Archon 6.9", "Archon 6.10"],
+      DTP: ["NILL"],
+      UUE: ["DO 6.1.1", "DO 6.2"],
+      ISV: [""],
+      DDMS: ["NILL"]
+    };
+
+    projectSelect.addEventListener("change", () => {
+      const selectedProject = projectSelect.value;
+      releaseSelect.innerHTML = '<option value="">Select Release</option>';
+      errorMsg.textContent = "";
+
+      if (selectedProject && projectVersions[selectedProject]) {
+        const versions = projectVersions[selectedProject];
+        if (versions.length === 1 && versions[0] === "NILL") {
+          errorMsg.textContent = "⚠️ No releases available for this project.";
+        } else {
+          versions.forEach(version => {
+            const option = document.createElement("option");
+            option.value = version;
+            option.textContent = version;
+            releaseSelect.appendChild(option);
+          });
+        }
+      }
+    });
+
+    supportBtn.addEventListener("click", () => {
+      supportInfo.style.display = supportInfo.style.display === "block" ? "none" : "block";
+    });
+
+    function submitProject() {
+      const project = projectSelect.value;
+      const release = releaseSelect.value;
+
+      if (!project || !release) {
+        alert("Please select both project and release.");
+        return;
+      }
+
+      spinner.style.display = "block";
+
+      fetch("/run-mapping", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project, release })
+      })
+      .then(response => {
+        if (response.ok) {
+          window.location.href = "/finalResult";
+        } else {
+          alert("Something went wrong. Check backend logs.");
+          spinner.style.display = "none";
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Failed to submit request.");
+        spinner.style.display = "none";
+      });
+    }
+
+    function goBack() {
+      window.history.back();
+    }
+  </script>
+</body>
+</html> -->
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Submit Project Key</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #9face6);
+      margin: 0;
+      padding-top: 80px;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      background-color: rgba(0, 0, 0, 0.7);
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar-title {
+      font-size: 20px;
+      color: #01f1f9;
+      font-weight: bold;
+    }
+
+    .navbar-button-container {
+      position: relative;
+      display: flex;
+      gap: 15px;
+      margin-right: 60px;
+    }
+
+    .navbar-button-container button {
+      padding: 10px 20px;
+      background-color: #0078d4;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .dropdown {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      width: 260px;
+      padding: 20px;
+      background-color: rgba(0, 0, 0, 0.9);
+      color: white;
+      border-radius: 6px;
+      display: none;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .dropdown p {
+      margin: 8px 0;
+    }
+
+    .container {
+      background-color: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      width: 400px;
+      margin: 20px auto;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    #errorMsg {
+      color: red;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    button.submit-btn {
+      background-color: #0078D7;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button.submit-btn:hover {
+      background-color: #005a9e;
+    }
+
+    .spinner {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .back-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 10px 20px;
+      background-color: #2384eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .back-btn:hover {
+      background-color: #1c1b1b;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="navbar">
+    <div class="navbar-title">ValidHack2025</div>
+    <div class="navbar-button-container">
+      <button id="supportBtn">Support</button>
+      <div id="supportInfo" class="dropdown">
+        <p><strong>Developer Details</strong></p>
+        <p>M Tharun Kumar<br />Mallakunta.TharunKumar@dell.com</p>
+        <p>CM Nithyashree<br />Nithyashree.Cm@dell.com</p>
+        <p>B Sachin<br />Sachin.Bhulla@dell.com</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>Submit Project Name</h2>
+
+    <select id="projectSelect">
+      <option value="">Select Project</option>
+
+      <option value="EXCD" data-name="Excalibur">Excalibur</option>
+      <option value="ANTA" data-name="Antares">Antares</option>
+      <option value="ARCH" data-name="Archon">Archon</option>
+      <option value="DTP" data-name="DTM Client">DTM Client</option>
+      <option value="UUE" data-name="Unified User Experience">Unified User Experience</option>
+      <option value="ISV" data-name="ISV">ISV</option>
+      <option value="DDMS" data-name="Dell Deployment Management Software">Dell Deployment Management Software</option>
+    </select>
+
+    <div id="errorMsg"></div>
+
+    <select id="releaseSelect">
+      <option value="">Select Release</option>
+    </select>
+
+    <button class="submit-btn" onclick="submitProject()">Submit</button>
+
+    <div class="spinner" id="spinner">
+      <p>Please wait while generating file...</p>
+      <img src="https://i.gifer.com/ZZ5H.gif" width="60" alt="Loading..." />
+    </div>
+  </div>
+
+  <button class="back-btn" onclick="goBack()">Back</button>
+
+  <script>
+    const supportBtn = document.getElementById("supportBtn");
+    const supportInfo = document.getElementById("supportInfo");
+    const projectSelect = document.getElementById("projectSelect");
+    const releaseSelect = document.getElementById("releaseSelect");
+    const errorMsg = document.getElementById("errorMsg");
+    const spinner = document.getElementById("spinner");
+
+    const projectVersions = {
+      EXCD: ["5.5.15", "5.5.14"],
+      ANTA: ["DPAIS 1.0", "DPAIS 1.1"],
+      ARCH: ["Archon 6.12", "Archon 6.13"],
+      DTP: ["NILL"],
+      UUE: ["DO 6.3.1", "DO 6.3.2"],
+      ISV: [""],
+      DDMS: ["NILL"]
+    };
+
+    projectSelect.addEventListener("change", () => {
+      const selectedProject = projectSelect.value;
+      releaseSelect.innerHTML = '<option value="">Select Release</option>';
+      errorMsg.textContent = "";
+
+      if (selectedProject && projectVersions[selectedProject]) {
+        const versions = projectVersions[selectedProject];
+
+        if (versions.length === 1 && versions[0] === "NILL") {
+          errorMsg.textContent = "⚠️ No releases available for this project.";
+        } else {
+          versions.forEach(version => {
+            const option = document.createElement("option");
+            option.value = version;
+            option.textContent = version;
+            releaseSelect.appendChild(option);
+          });
+        }
+      }
+    });
+
+    supportBtn.addEventListener("click", () => {
+      supportInfo.style.display =
+        supportInfo.style.display === "block" ? "none" : "block";
+    });
+
+    function submitProject() {
+      const project = projectSelect.value;
+
+      const projectName =
+        projectSelect.options[projectSelect.selectedIndex].getAttribute("data-name");
+
+      const release = releaseSelect.value;
+
+      if (!project || !release) {
+        alert("Please select both project and release.");
+        return;
+      }
+
+      console.log("JIRA →", project);
+      console.log("TestVault →", projectName);
+
+      spinner.style.display = "block";
+
+      fetch("/run-mapping", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          project,
+          projectName,
+          release
+        })
+      })
+        .then(response => {
+          if (response.ok) {
+            window.location.href = "/finalResult";
+          } else {
+            alert("Something went wrong. Check backend logs.");
+            spinner.style.display = "none";
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          alert("Failed to submit request.");
+          spinner.style.display = "none";
+        });
+    }
+
+    function goBack() {
+      window.history.back();
+    }
+  </script>
+
+</body>
+</html>

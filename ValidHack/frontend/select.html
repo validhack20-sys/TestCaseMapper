@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Select Project</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #9face6);
+      margin: 0;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      background-color: rgba(0, 0, 0, 0.7);
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar-title {
+      font-size: 20px;
+      color: #01f1f9;
+      font-weight: bold;
+    }
+
+    .navbar-button-container {
+      display: flex;
+      gap: 15px;
+      margin-right: 60px;
+    }
+
+    .navbar-button-container button {
+      padding: 10px 20px;
+      background-color: #0078d4;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .container {
+      margin-top: 120px;
+      background-color: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    select, textarea, input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    button.submit-btn {
+      background-color: #0078D7;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button.submit-btn:hover {
+      background-color: #005a9e;
+    }
+
+    .spinner {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .back-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 10px 20px;
+      background-color: #2384eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .back-btn:hover {
+      background-color: #1c1b1b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <div class="navbar">
+    <div class="navbar-title">ValidHack2025</div>
+    <div class="navbar-button-container">
+      <button id="supportBtn">Support</button>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="container">
+    <h2>Map a Single User Story</h2>
+    <select id="projectName">
+      <option value="">Select Project</option>
+      <option value="EXCALIBUR">Excalibur</option>
+      <option value="ANTA">Antares</option>
+      <option value="DTP">DTM Client</option>
+      <option value="UUE">Unified User Experience</option>
+      <option value="ISV">ISV Characterization</option>
+      <option value="DDMS">Dell Deployment Management Software</option>
+    </select>
+
+    <input type="text" id="ustKey" placeholder="UST Key (e.g., ANTA-414)" />
+    <textarea id="ustSummary" placeholder="User Story Summary"></textarea>
+
+    <button class="submit-btn" onclick="submitUST()">Submit</button>
+
+    <div class="spinner" id="spinner">
+      <p>Please wait while generating file...</p>
+      <img src="https://i.gifer.com/ZZ5H.gif" width="60" alt="Loading..." />
+    </div>
+  </div>
+
+  <!-- Back Button -->
+  <button class="back-btn" onclick="goBack()">Back</button>
+
+  <script>
+    function submitUST() {
+      const project = document.getElementById("projectName").value.trim();
+      const key = document.getElementById("ustKey").value.trim();
+      const summary = document.getElementById("ustSummary").value.trim();
+      const spinner = document.getElementById("spinner");
+
+      if (!project || !key || !summary) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+      spinner.style.display = "block";
+
+      const payload = {
+        project: project,
+        ust: { key: key, summary: summary }
+      };
+
+      fetch("/run-single-mapping", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        spinner.style.display = "none";
+        if (data.status === "success") {
+          localStorage.setItem("projectName", project);
+          localStorage.setItem("ust_key", key);
+          localStorage.setItem("ust_summary", summary);
+          localStorage.setItem("mapped_testcases", JSON.stringify(data.mapped_testcases || []));
+          window.location.href = "singleResult.html";
+        } else {
+          alert("❌ " + data.message);
+        }
+      })
+      .catch(err => {
+        spinner.style.display = "none";
+        alert("❌ Something went wrong.");
+        console.error(err);
+      });
+    }
+
+    function goBack() {
+      window.history.back();
+    }
+  </script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="en">-->
+<!--<head>-->
+<!--  <meta charset="UTF-8" />-->
+<!--  <title>Select Project</title>-->
+<!--  <style>-->
+<!--    body {-->
+<!--      font-family: 'Segoe UI', sans-serif;-->
+<!--      background: linear-gradient(135deg, #74ebd5, #9face6);-->
+<!--      margin: 0;-->
+<!--      position: relative;-->
+<!--      min-height: 100vh;-->
+<!--    }-->
+
+<!--    .navbar {-->
+<!--      display: flex;-->
+<!--      justify-content: space-between;-->
+<!--      align-items: center;-->
+<!--      padding: 15px 30px;-->
+<!--      background-color: rgba(0, 0, 0, 0.7);-->
+<!--      position: fixed;-->
+<!--      width: 100%;-->
+<!--      top: 0;-->
+<!--      z-index: 1000;-->
+<!--    }-->
+
+<!--    .navbar-title {-->
+<!--      font-size: 20px;-->
+<!--      color: #01f1f9;-->
+<!--      font-weight: bold;-->
+<!--    }-->
+
+<!--    .container {-->
+<!--      margin-top: 120px;-->
+<!--      background-color: white;-->
+<!--      padding: 40px;-->
+<!--      border-radius: 12px;-->
+<!--      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);-->
+<!--      text-align: center;-->
+<!--      width: 400px;-->
+<!--      margin-left: auto;-->
+<!--      margin-right: auto;-->
+<!--    }-->
+
+<!--    select, textarea {-->
+<!--      width: 100%;-->
+<!--      padding: 10px;-->
+<!--      margin-bottom: 20px;-->
+<!--      border: 1px solid #ccc;-->
+<!--      border-radius: 6px;-->
+<!--    }-->
+
+<!--    textarea {-->
+<!--      resize: vertical;-->
+<!--      height: 80px;-->
+<!--    }-->
+
+<!--    button.submit-btn {-->
+<!--      background-color: #0078D7;-->
+<!--      color: white;-->
+<!--      padding: 12px 20px;-->
+<!--      border: none;-->
+<!--      border-radius: 6px;-->
+<!--      font-size: 16px;-->
+<!--      cursor: pointer;-->
+<!--    }-->
+
+<!--    .spinner {-->
+<!--      display: none;-->
+<!--      margin-top: 20px;-->
+<!--    }-->
+
+<!--    .back-btn {-->
+<!--      position: fixed;-->
+<!--      bottom: 20px;-->
+<!--      right: 20px;-->
+<!--      padding: 10px 20px;-->
+<!--      background-color: #2384eb;-->
+<!--      color: white;-->
+<!--      border: none;-->
+<!--      border-radius: 6px;-->
+<!--      cursor: pointer;-->
+<!--    }-->
+<!--  </style>-->
+<!--</head>-->
+<!--<body>-->
+
+<!--  <div class="navbar">-->
+<!--    <div class="navbar-title">ValidHack2025</div>-->
+<!--  </div>-->
+
+<!--  <div class="container">-->
+<!--    <h2>Map a Single User Story</h2>-->
+<!--    <select id="projectName">-->
+<!--      <option value="">Select Project</option>-->
+<!--      <option value="EXCALIBUR">Excalibur</option>-->
+<!--      <option value="ANTA">Antares</option>-->
+<!--      <option value="DTP">DTM Client</option>-->
+<!--      <option value="UUE">Unified User Experience</option>-->
+<!--      <option value="ISV">ISV Characterization</option>-->
+<!--      <option value="DDMS">Dell Deployment Management Software</option>-->
+<!--    </select>-->
+<!--    <textarea id="userStory" placeholder="Enter full UST (e.g. ANTA-414: Signature validation...)"></textarea>-->
+<!--    <button class="submit-btn" onclick="submitProject()">Submit</button>-->
+<!--    <div class="spinner" id="spinner">-->
+<!--      <p>Please wait while mapping...</p>-->
+<!--      <img src="https://i.gifer.com/ZZ5H.gif" width="60" />-->
+<!--    </div>-->
+<!--  </div>-->
+
+<!--  <button class="back-btn" onclick="goBack()">Back</button>-->
+
+<!--  <script>-->
+<!--    function submitProject() {-->
+<!--      const project = document.getElementById("projectName").value.trim();-->
+<!--      const ustText = document.getElementById("userStory").value.trim();-->
+<!--      const spinner = document.getElementById("spinner");-->
+
+<!--      if (!project || !ustText.includes("-")) {-->
+<!--        alert("Please select a project and enter UST (e.g. ANTA-414: Summary)");-->
+<!--        return;-->
+<!--      }-->
+
+<!--      const key = ustText.split(" ")[0];-->
+<!--      const summary = ustText.substring(ustText.indexOf(" ") + 1);-->
+
+<!--      spinner.style.display = "block";-->
+
+<!--      fetch("/api/single-mapping", {-->
+<!--        method: "POST",-->
+<!--        headers: { "Content-Type": "application/json" },-->
+<!--        body: JSON.stringify({ project, ust: { key, summary } })-->
+<!--      })-->
+<!--      .then(res => res.json())-->
+<!--      .then(data => {-->
+<!--        spinner.style.display = "none";-->
+
+<!--        if (data.status === "success") {-->
+<!--          localStorage.setItem("projectName", project);-->
+<!--          localStorage.setItem("ust_key", data.result.jira_key);-->
+<!--          localStorage.setItem("ust_summary", data.result.jira_summary);-->
+<!--          localStorage.setItem("mapped_testcases", JSON.stringify(data.result.matched_testcases));-->
+<!--          window.location.href = "singleResult.html";-->
+<!--        } else {-->
+<!--          alert("❌ " + data.message);-->
+<!--        }-->
+<!--      })-->
+<!--      .catch(err => {-->
+<!--        spinner.style.display = "none";-->
+<!--        alert("❌ Something went wrong.");-->
+<!--        console.error(err);-->
+<!--      });-->
+<!--    }-->
+
+<!--    function goBack() {-->
+<!--      window.history.back();-->
+<!--    }-->
+<!--  </script>-->
+
+<!--</body>-->
+<!--</html>-->

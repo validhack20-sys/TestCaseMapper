@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login Form</title>
+  <style>
+    body {
+      background: linear-gradient(to right, #667eea, #764ba2);
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      background-color: rgba(0, 0, 0, 0.7);
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar-title {
+      font-size: 20px;
+      color: #01f1f9;
+      font-weight: bold;
+    }
+
+    .navbar-button-container {
+      margin-right: 60px;
+    }
+
+    .navbar-button-container button {
+      padding: 10px 20px;
+      background-color: #0078d4;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .dropdown {
+      position: absolute;
+      top: 60px;
+      right: 30px;
+      width: 300px;
+      display: none;
+      padding: 20px;
+      background-color: rgba(0, 0, 0, 0.8);
+      color: white;
+      border-radius: 5px;
+      text-align: center;
+      z-index: 999;
+    }
+
+    .dropdown p {
+      margin: 8px 0;
+    }
+
+    .login-box {
+      background-color: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      width: 400px;
+      margin: 100px auto;
+    }
+
+    .login-box h1 {
+      text-align: center;
+      margin-bottom: 24px;
+      color: #22510d;
+    }
+    .login-box h3 {
+      text-align: center;
+      margin-top:-30px;
+      margin-bottom: 20px;
+      color: #22510d;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 12px;
+      background-color: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button[type="submit"]:hover {
+      background-color: #8248ff;
+    }
+
+    #spinner {
+      margin: 10px 0;
+      text-align: center;
+      display: none;
+    }
+
+    #spinner img {
+      width: 40px;
+      height: 40px;
+    }
+
+    #error {
+      color: red;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <div class="navbar">
+    <div class="navbar-title">ValidHack2025</div>
+    <div class="navbar-button-container">
+      <button id="supportBtn">Support</button>
+    </div>
+  </div>
+
+  <!-- Support Info Dropdown -->
+  <div id="supportInfo" class="dropdown">
+    <p><strong>Developer Details</strong></p>
+    <p>M Tharun Kumar<br />Mallakunta.TharunKumar@dell.com</p>
+    <p>CM Nithyashree<br />Nithyashree.Cm@dell.com</p>
+    <p>B Sachin<br />Sachin.Bhulla@dell.com</p>
+  </div>
+
+  <!-- Login Box -->
+  <div class="login-box">
+    <h1>JiraVault Bridge</h1>
+    <h3>AI-powered UST and testcase Mapping</h3>
+    <form id="loginForm">
+      <input type="text" id="emailInput" placeholder="Enter Email" required>
+      <div id="error"></div>
+      <div id="spinner">
+        <img src="https://i.gifer.com/ZZ5H.gif" alt="Loading...">
+        <p>Logging in...</p>
+      </div>
+      <button type="submit">Continue</button>
+    </form>
+  </div>
+
+  <script>
+    // Toggle support dropdown
+    const btn = document.getElementById("supportBtn");
+    const info = document.getElementById("supportInfo");
+    btn.addEventListener("click", () => {
+      info.style.display = info.style.display === "none" || info.style.display === "" ? "block" : "none";
+    });
+
+    // Form logic
+    const form = document.getElementById("loginForm");
+    const spinner = document.getElementById("spinner");
+    const errorDiv = document.getElementById("error");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim();
+      errorDiv.textContent = "";
+
+      // Basic validation
+      if (!email.includes("@") || !email.split("@")[1].toLowerCase().includes("dell")) {
+        errorDiv.textContent = "❌ Please enter a valid Dell email ID.";
+        return;
+      }
+
+      spinner.style.display = "block";
+
+      fetch("/run-login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ email: email })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success") {
+          window.location.href = "/home";
+        } else {
+          errorDiv.textContent = "❌ Login failed: " + (data.message || "Unknown error");
+        }
+      })
+      .catch(err => {
+        errorDiv.textContent = "❌ Server error. Please try again.";
+        console.error(err);
+      })
+      .finally(() => {
+        spinner.style.display = "none";
+      });
+    });
+  </script>
+
+</body>
+</html>
