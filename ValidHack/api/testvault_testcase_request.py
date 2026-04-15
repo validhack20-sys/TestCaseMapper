@@ -13,8 +13,14 @@ COOKIES_FILE = os.path.join(SCRIPT_DIR, "..", "data", "output", "cookies.json")
 
 # --- Session with cookies ---
 session = requests.Session()
-with open(COOKIES_FILE, "r") as f:
-    cookies = json.load(f)
+if os.path.exists(COOKIES_FILE):
+    with open(COOKIES_FILE, "r") as f:
+        cookies = json.load(f)
+else:
+    cookies_env = os.environ.get("TESTVAULT_COOKIES", "")
+    if not cookies_env:
+        raise RuntimeError("No cookies.json found and TESTVAULT_COOKIES env variable is not set")
+    cookies = json.loads(cookies_env)
 for cookie in cookies:
     if "domain" in cookie:
         session.cookies.set(cookie["name"], cookie["value"], domain=cookie["domain"])
