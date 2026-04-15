@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: validhack
+    env: python
+    buildCommand: pip install -r ValidHack/requirements.txt
+    startCommand: gunicorn --chdir ValidHack server.app:app --bind 0.0.0.0:$PORT --timeout 120 --workers 1
+    envVars:
+      - key: JIRA_TOKEN
+        sync: false
+      - key: TESTVAULT_COOKIES
+        sync: false
+      - key: PYTHON_VERSION
+        value: 3.11.0
