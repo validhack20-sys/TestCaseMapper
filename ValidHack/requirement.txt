@@ -6,3 +6,6 @@ pandas
 openpyxl
 sentence-transformers
 beautifulsoup4
+rank-bm25
+faiss-cpu
+torch
